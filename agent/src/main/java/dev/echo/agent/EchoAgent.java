@@ -1336,6 +1336,8 @@ final class SpringRefresher {
                     if (!(rawMappings instanceof Map)) continue;
                     for (Object mapping : ((Map<?, ?>) rawMappings).values()) {
                         if (mapping == null) continue;
+                        // 跳过 Spring Boot Actuator 的 ControllerEndpointHandlerMapping，避免对普通 Controller 调用 detectHandlerMethods 时触发 endpoint==null 的 NPE。
+                        if (mapping.getClass().getName().contains("actuate.endpoint")) continue;
                         java.lang.reflect.Method detect = findMethod(mapping.getClass(), "detectHandlerMethods", Object.class);
                         java.lang.reflect.Method getHandlerMethods = findMethod(mapping.getClass(), "getHandlerMethods");
                         // Spring 5.3 AbstractHandlerMethodMapping<T> 的泛型擦除签名是 Object，优先精确签名再回退。

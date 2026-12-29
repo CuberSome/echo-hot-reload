@@ -1,7 +1,7 @@
 id = "local.jrebel-integration"
 name = "Echo Hot Reload"
-version = "0.23.2"
-description = "Echo Hot Reload 0.23.2：透出 Controller 路由刷新异常根因并补齐反射访问权限，agent.properties 按 runtime.argfile 自动收敛为当前服务实际依赖模块。"
+version = "0.23.3"
+description = "Echo Hot Reload 0.23.3：修复 Spring Boot Actuator ControllerEndpointHandlerMapping 导致的 Controller 路由刷新 NPE。"
 authors = ["CuberSome"]
 categories = ["tools", "frameworks"]
 engines.openidea = "^1.23"
