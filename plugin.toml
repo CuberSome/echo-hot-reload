@@ -1,7 +1,7 @@
 id = "local.jrebel-integration"
 name = "Echo Hot Reload"
-version = "0.23.1"
-description = "Echo Hot Reload 0.23.1：Profile 与 JVM 参数移入动态 argfile（切换 dev/local 无需重载插件），开发启动默认 -XX:TieredStopAtLevel=1，Maven 依赖与编译默认带 -nsu 提速。"
+version = "0.23.2"
+description = "Echo Hot Reload 0.23.2：透出 Controller 路由刷新异常根因并补齐反射访问权限，agent.properties 按 runtime.argfile 自动收敛为当前服务实际依赖模块。"
 authors = ["CuberSome"]
 categories = ["tools", "frameworks"]
 engines.openidea = "^1.23"
