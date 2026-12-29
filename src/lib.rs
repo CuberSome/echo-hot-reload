@@ -2105,9 +2105,7 @@ fn reload_panel(root: &str, config: Option<&Config>) -> Result<(String, String, 
             Some(c) => format!("{} · {}", engine_label(&c.engine), auto::view_status(root)?),
             None => "初始化后可查看编译与重载状态".to_owned(),
         };
-        let history = if config.is_some() {
-            r#"<div class="recent"><div class="recent-head">最近重载记录</div><div class="recent-list"><div class="recent-empty">暂无重载记录</div></div></div>"#.to_owned()
-        } else { String::new() };
+        let history = String::new();
         return Ok((
             format!("<div class=\"reload\"><div class=\"reload-main\"><span class=\"reload-title\">生效状态</span><span class=\"reload-detail\">{}</span></div></div>", html_escape(&detail)),
             history,
@@ -2269,14 +2267,14 @@ impl Views for Integration {
             r#"<button type="button" class="secondary status-resync" data-action="resync-state" title="清除本地卡住的请求/忙态并重读状态文件；不会停止正在运行的进程">重新同步</button>"#
         } else { "" };
         let restart_button = if config.is_some() && matches!(redefined::agent_presence(&root), redefined::AgentPresence::RestartRequired) {
-            r#"<button type="button" class="primary status-restart" data-action="restart-service" title="结构变更需要重启服务；点击后停止当前服务并重新启动">重启服务</button>"#
+            r#"<button type="button" class="primary status-restart" data-action="restart-service" title="结构变更需要重启服务；点击后停止当前服务并重新启动">一键重启</button>"#
         } else { "" };
         let advanced = if initialized {
             format!(r#"<details class="advanced"><summary>高级配置</summary><div class="advanced-actions"><button type="button" data-action="setup" class="secondary">配置模块</button><button type="button" data-action="configure" class="secondary">编辑配置</button><button type="button" data-action="compile-check" class="secondary">检查编译产物</button>{engine_button}<button type="button" data-action="reload-status" class="secondary">查看重载记录</button><button type="button" data-action="open-settings" class="secondary">打开设置</button><button type="button" data-action="reset" class="quiet danger">重置配置</button></div></details>"#)
         } else {
             r#"<details class="advanced"><summary>高级配置</summary><div class="advanced-actions"><button type="button" data-action="open-settings" class="secondary">打开设置</button></div></details>"#.to_owned()
         };
-        let html = format!(r#"<!doctype html><html><head><meta charset="utf-8"><style>{view_css}</style></head><body><main class="panel"><header class="head"><div class="mark">E</div><div><h1>Echo Hot Reload</h1><div class="sub">Java 热更新</div></div></header><div class="status {tone}"><span class="status-dot"></span><div class="status-copy"><span class="status-label">{label}</span><span class="status-detail">{detail}</span></div><div class="status-actions">{restart_button}<button type="button" class="secondary status-refresh" data-action="refresh-status" title="重新读取状态文件">刷新状态</button>{resync_button}</div></div>{notice}{compile_issues_html}{env_html}{actions}{reload_banner}{refresh_html}{history_html}<section class="section"><details class="module-fold" open><summary class="section-title"><span>热部署模块</span><span class="count">{active_count}/{count} 已启用</span></summary>{list_html}{empty}</details></section>{advanced}</main><script>{panel_js}</script><script>{module_js}</script></body></html>"#, view_css=VIEW_CSS, panel_js=PANEL_JS, module_js=MODULE_JS, tone=tone, label=html_escape(&label), detail=html_escape(&detail), restart_button=restart_button, resync_button=resync_button, notice=notice, compile_issues_html=compile_issues_html, env_html=env_html, actions=actions, reload_banner=reload_banner, refresh_html=refresh_html, history_html=history_html, active_count=active_count, count=count, list_html=list_html, empty=empty, advanced=advanced);
+        let html = format!(r#"<!doctype html><html><head><meta charset="utf-8"><style>{view_css}</style></head><body><main class="panel"><header class="head"><div class="mark">E</div><div><h1>Echo Hot Reload</h1><div class="sub">Java 热更新</div></div></header><div class="status {tone}"><span class="status-dot"></span><div class="status-copy"><span class="status-label">{label}</span><span class="status-detail">{detail}</span></div><div class="status-actions">{restart_button}<button type="button" class="secondary status-refresh" data-action="refresh-status" title="重新读取状态文件">刷新状态</button>{resync_button}</div></div>{notice}{compile_issues_html}{env_html}{actions}{reload_banner}{refresh_html}{history_html}<section class="section"><details class="module-fold"><summary class="section-title"><span>热部署模块</span><span class="count">{active_count}/{count} 已启用</span></summary>{list_html}{empty}</details></section>{advanced}</main><script>{panel_js}</script><script>{module_js}</script></body></html>"#, view_css=VIEW_CSS, panel_js=PANEL_JS, module_js=MODULE_JS, tone=tone, label=html_escape(&label), detail=html_escape(&detail), restart_button=restart_button, resync_button=resync_button, notice=notice, compile_issues_html=compile_issues_html, env_html=env_html, actions=actions, reload_banner=reload_banner, refresh_html=refresh_html, history_html=history_html, active_count=active_count, count=count, list_html=list_html, empty=empty, advanced=advanced);
         Ok(View::new(Body::Html(html)))
     }
 
@@ -2431,8 +2429,8 @@ mod tests {
     #[test]
     fn manifest_and_icons_provide_three_distinct_svg_toolbar_buttons() {
         let manifest: toml::Value = toml::from_str(include_str!("../plugin.toml")).unwrap();
-        assert_eq!(manifest["version"].as_str(), Some("0.23.4"));
-        assert!(manifest["description"].as_str().is_some_and(|d| d.contains("0.23.4")), "陈旧描述必须同步版本");
+        assert_eq!(manifest["version"].as_str(), Some("0.23.5"));
+        assert!(manifest["description"].as_str().is_some_and(|d| d.contains("0.23.5")), "陈旧描述必须同步版本");
         let commands = manifest["contributes"]["commands"].as_array().unwrap();
         let icon = |id: &str| commands.iter().find(|c| c["id"].as_str() == Some(id)).and_then(|c| c["icon"].as_str()).unwrap().to_owned();
         let run = icon("run");
@@ -3403,7 +3401,7 @@ mod tests {
         let view = plugin.render("modules", None, &mock.invocation()).unwrap();
         let Body::Html(html) = view.body else { panic!("console must render html") };
         assert!(html.contains("data-action=\"refresh-status\"") && html.contains("刷新状态"));
-        assert!(html.contains("<details class=\"module-fold\" open>"));
+        assert!(html.contains("<details class=\"module-fold\">"));
         assert!(!html.contains("id=\"module-collapse\""), "少于等于 8 个模块时不渲染空的展开按钮");
         assert!(html.contains("class=\"secondary compile\""));
     }
@@ -3422,7 +3420,7 @@ mod tests {
         let view = Integration.render("modules", None, &mock.invocation()).unwrap();
         let Body::Html(html) = view.body else { panic!("console must render html") };
         assert!(html.contains("id=\"module-collapse\""), "超过 8 个模块保留展开按钮");
-        assert!(html.contains("<details class=\"module-fold\" open>"));
+        assert!(html.contains("<details class=\"module-fold\">"));
     }
 
     #[test]
@@ -3451,7 +3449,7 @@ mod tests {
         assert_eq!(c.modules.iter().map(|m| m.path.as_str()).collect::<Vec<_>>(), vec!["app", "lib"]);
         assert_eq!(c.launch, "maven-boot");
         assert_eq!(java_program("/project"), "C:/Program Files/Java/jdk-17/bin/java.exe");
-        let embedded = "/openidea/plugin-data/mock/files/echo-agent-0.23.4.jar";
+        let embedded = "/openidea/plugin-data/mock/files/echo-agent-0.23.5.jar";
         assert!(global_agent("/project", &c).unwrap()[0].starts_with(&format!("-javaagent:{embedded}=")));
         assert!(host::fs::read_bytes(embedded).is_ok());
         // 手选路径始终优先，且不会被自动发现写回覆盖。
@@ -3863,7 +3861,7 @@ mod tests {
         assert!(banner.contains("已选内置 Agent · 请重载插件并重启服务") && !banner.contains("C:/Old/echo-agent-0.7.0.jar"), "{banner}");
         assert_eq!(host::setting_string("echoAgentJar").unwrap(), "C:/Old/echo-agent-0.7.0.jar", "原手选路径必须保留");
         let builtin = global_agent("/project", &c).unwrap()[0].clone();
-        assert!(builtin.starts_with("-javaagent:/openidea/plugin-data/mock/files/echo-agent-0.23.4.jar="), "{builtin}");
+        assert!(builtin.starts_with("-javaagent:/openidea/plugin-data/mock/files/echo-agent-0.23.5.jar="), "{builtin}");
         assert!(global_agent("/other", &c).unwrap()[0].contains("C:/Old/echo-agent-0.7.0.jar"), "只影响当前项目");
         assert!(!p.exists(".echo-agent/refresh-request.json").unwrap(), "旧进程禁止发送刷新请求");
         let err = Integration.run_command("refresh-spring", &invocation, None).unwrap_err().to_string();
