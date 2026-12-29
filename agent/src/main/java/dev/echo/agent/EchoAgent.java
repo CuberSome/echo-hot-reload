@@ -406,11 +406,14 @@ public final class EchoAgent implements Runnable {
         return true;
     }
 
+    private final Map<Path, Long> mapperXmlStamps = new HashMap<>();
+
     private void scan() throws Exception {
         Set<Path> present = new HashSet<>();
         List<ReloadOutcome> batch = new ArrayList<>();
         List<SpringRegistration> newComponents = new ArrayList<>();
         List<PendingReload> pendingReloads = new ArrayList<>();
+        boolean xmlDirty = false;
         for (Path root : roots) {
             if (!Files.isDirectory(root, LinkOption.NOFOLLOW_LINKS)) continue;
             try (Stream<Path> paths = Files.walk(root)) {
@@ -421,7 +424,17 @@ public final class EchoAgent implements Runnable {
                         if (watchAvailable) registerDir(root, path);
                         continue;
                     }
-                    if (!path.toString().endsWith(".class") || !Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS)) continue;
+                    String pathStr = path.toString();
+                    if (pathStr.endsWith(".xml") && pathStr.toLowerCase(Locale.ROOT).contains("mapper")
+                            && Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS)) {
+                        try {
+                            long mtime = Files.getLastModifiedTime(path, LinkOption.NOFOLLOW_LINKS).toMillis();
+                            Long prev = mapperXmlStamps.put(path, mtime);
+                            if (initialized && prev != null && prev != mtime) xmlDirty = true;
+                        } catch (IOException ignored) {}
+                        continue;
+                    }
+                    if (!pathStr.endsWith(".class") || !Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS)) continue;
                     if (!present.add(path)) continue;
                     try {
                         InspectResult result = inspect(root, path, newComponents);
@@ -443,6 +456,35 @@ public final class EchoAgent implements Runnable {
         }
         flushSpringRegistrations(newComponents, batch);
         runPendingReloads(pendingReloads, batch);
+        if (xmlDirty && initialized) {
+            try {
+                List<Object> contexts = SpringRefresher.FrameworkCacheRefresher.collectActiveContexts(instrumentation);
+                int xmlReloaded = 0, xmlFailed = 0, xmlRestart = 0;
+                List<String> xmlErrors = new ArrayList<>();
+                for (Object ctx : contexts) {
+                    MyBatisXmlReloader.Result xr = MyBatisXmlReloader.reloadChanged(ctx);
+                    xmlReloaded += xr.reloaded;
+                    xmlFailed += xr.failed;
+                    xmlRestart += xr.restartRequired;
+                    xmlErrors.addAll(xr.errors);
+                }
+                if (xmlRestart > 0) {
+                    batch.add(new ReloadOutcome("restart_required", "MyBatisXML",
+                        "MyBatis XML requires restart: " + String.join("; ", xmlErrors)));
+                } else if (xmlFailed > 0) {
+                    batch.add(new ReloadOutcome("partial_reload", "MyBatisXML",
+                        "MyBatis XML reload failed: " + String.join("; ", xmlErrors)));
+                } else if (xmlReloaded > 0) {
+                    lastReload = System.currentTimeMillis();
+                    reloaded++;
+                    batch.add(new ReloadOutcome("reloaded", "MyBatisXML",
+                        "MyBatis XML auto-reloaded: " + xmlReloaded + " file(s)"));
+                }
+            } catch (Throwable e) {
+                batch.add(new ReloadOutcome("partial_reload", "MyBatisXML",
+                    "MyBatis XML auto-reload failed: " + SpringRefresher.rootMessage(e)));
+            }
+        }
         if (!batch.isEmpty()) reportBatch(batch);
         // Keep tombstones: a deleted/recreated class may still be loaded in the JVM.
     }

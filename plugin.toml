@@ -1,7 +1,7 @@
 id = "local.jrebel-integration"
 name = "Echo Hot Reload"
-version = "0.23.3"
-description = "Echo Hot Reload 0.23.3：修复 Spring Boot Actuator ControllerEndpointHandlerMapping 导致的 Controller 路由刷新 NPE。"
+version = "0.23.4"
+description = "Echo Hot Reload 0.23.4：reload 模式自动检测并重载变更的 MyBatis Mapper XML。"
 authors = ["CuberSome"]
 categories = ["tools", "frameworks"]
 engines.openidea = "^1.23"

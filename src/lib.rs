@@ -2431,8 +2431,8 @@ mod tests {
     #[test]
     fn manifest_and_icons_provide_three_distinct_svg_toolbar_buttons() {
         let manifest: toml::Value = toml::from_str(include_str!("../plugin.toml")).unwrap();
-        assert_eq!(manifest["version"].as_str(), Some("0.23.3"));
-        assert!(manifest["description"].as_str().is_some_and(|d| d.contains("0.23.3")), "陈旧描述必须同步版本");
+        assert_eq!(manifest["version"].as_str(), Some("0.23.4"));
+        assert!(manifest["description"].as_str().is_some_and(|d| d.contains("0.23.4")), "陈旧描述必须同步版本");
         let commands = manifest["contributes"]["commands"].as_array().unwrap();
         let icon = |id: &str| commands.iter().find(|c| c["id"].as_str() == Some(id)).and_then(|c| c["icon"].as_str()).unwrap().to_owned();
         let run = icon("run");
@@ -3451,7 +3451,7 @@ mod tests {
         assert_eq!(c.modules.iter().map(|m| m.path.as_str()).collect::<Vec<_>>(), vec!["app", "lib"]);
         assert_eq!(c.launch, "maven-boot");
         assert_eq!(java_program("/project"), "C:/Program Files/Java/jdk-17/bin/java.exe");
-        let embedded = "/openidea/plugin-data/mock/files/echo-agent-0.23.3.jar";
+        let embedded = "/openidea/plugin-data/mock/files/echo-agent-0.23.4.jar";
         assert!(global_agent("/project", &c).unwrap()[0].starts_with(&format!("-javaagent:{embedded}=")));
         assert!(host::fs::read_bytes(embedded).is_ok());
         // 手选路径始终优先，且不会被自动发现写回覆盖。
@@ -3863,7 +3863,7 @@ mod tests {
         assert!(banner.contains("已选内置 Agent · 请重载插件并重启服务") && !banner.contains("C:/Old/echo-agent-0.7.0.jar"), "{banner}");
         assert_eq!(host::setting_string("echoAgentJar").unwrap(), "C:/Old/echo-agent-0.7.0.jar", "原手选路径必须保留");
         let builtin = global_agent("/project", &c).unwrap()[0].clone();
-        assert!(builtin.starts_with("-javaagent:/openidea/plugin-data/mock/files/echo-agent-0.23.3.jar="), "{builtin}");
+        assert!(builtin.starts_with("-javaagent:/openidea/plugin-data/mock/files/echo-agent-0.23.4.jar="), "{builtin}");
         assert!(global_agent("/other", &c).unwrap()[0].contains("C:/Old/echo-agent-0.7.0.jar"), "只影响当前项目");
         assert!(!p.exists(".echo-agent/refresh-request.json").unwrap(), "旧进程禁止发送刷新请求");
         let err = Integration.run_command("refresh-spring", &invocation, None).unwrap_err().to_string();
