@@ -1,23 +1,23 @@
 id = "local.jrebel-integration"
-name = "Echo JRebel"
-version = "0.5.0"
-description = "Independent Echo Agent method-body hot reload, automatic compilation and reload records. Optional legacy JRebel integration."
+name = "Echo Hot Reload"
+version = "0.23.1"
+description = "Echo Hot Reload 0.23.1：Profile 与 JVM 参数移入动态 argfile（切换 dev/local 无需重载插件），开发启动默认 -XX:TieredStopAtLevel=1，Maven 依赖与编译默认带 -nsu 提速。"
 authors = ["CuberSome"]
 categories = ["tools", "frameworks"]
-engines.openidea = "^1.7"
+engines.openidea = "^1.23"
 wasm = "dist/plugin.wasm"
-activation = ["on-command:*", "on-view:modules", "on-event:document-changed", "on-event:file-saved", "on-event:files-changed", "on-event:file-opened"]
+activation = ["on-startup-finished", "on-command:*", "on-view:modules", "on-event:document-changed", "on-event:file-saved", "on-event:files-changed", "on-event:file-opened", "on-event:java-classes-redefined", "on-event:project-closed"]
 
 [capabilities]
 required = ["project.read", "project.write", "storage", "events", "editor.read", "ide.commands"]
-optional = ["process:java", "process:mvn", "process:gradle"]
+optional = ["build.read", "process:java", "process:mvn", "process:gradle", "process:hotswap-java"]
 
 [contributes.settings]
 schema = "settings.schema.json"
 
 [[contributes.views]]
 id = "modules"
-title = "Echo JRebel"
+title = "Echo Hot Reload"
 icon = "bolt"
 location = "right"
 
@@ -27,13 +27,83 @@ files = ["pom.xml", "build.gradle", "build.gradle.kts", "**/pom.xml", "**/build.
 [[contributes.commands]]
 id = "auto-toggle"
 title = "自动编译 开/关"
-category = "JRebel"
-icon = "sync"
+category = "Echo"
+icon = "icons/auto-toggle.svg"
+
+[[contributes.commands]]
+id = "run-idle"
+title = "运行服务：未运行，点击启动"
+category = "Echo"
+icon = "icons/run.svg"
+hidden = true
+
+[[contributes.commands]]
+id = "run-preparing"
+title = "运行服务：启动中，点击查看状态"
+category = "Echo"
+icon = "icons/run-preparing.svg"
+hidden = true
+
+[[contributes.commands]]
+id = "run-running"
+title = "运行服务：运行中，点击查看状态"
+category = "Echo"
+icon = "icons/run-running.svg"
+hidden = true
+
+[[contributes.commands]]
+id = "compile-idle"
+title = "编译更新：空闲，点击编译"
+category = "Echo"
+icon = "icons/compile.svg"
+hidden = true
+
+[[contributes.commands]]
+id = "compile-compiling"
+title = "编译更新：编译中，点击查看状态"
+category = "Echo"
+icon = "icons/compile-compiling.svg"
+hidden = true
+
+[[contributes.commands]]
+id = "compile-ok"
+title = "编译更新：上次成功，点击再次编译"
+category = "Echo"
+icon = "icons/compile-ok.svg"
+hidden = true
+
+[[contributes.commands]]
+id = "compile-failed"
+title = "编译更新：上次失败，点击重试"
+category = "Echo"
+icon = "icons/compile-failed.svg"
+hidden = true
+
+[[contributes.commands]]
+id = "auto-toggle-on"
+title = "自动编译：已开启，点击暂停"
+category = "Echo"
+icon = "icons/auto-toggle.svg"
+hidden = true
+
+[[contributes.commands]]
+id = "auto-toggle-off"
+title = "自动编译：已暂停，点击开启"
+category = "Echo"
+icon = "icons/auto-toggle-off.svg"
+hidden = true
+
+[[contributes.commands]]
+id = "auto-toggle-unknown"
+title = "自动编译：状态未知，点击切换"
+category = "Echo"
+icon = "icons/auto-toggle-unknown.svg"
+hidden = true
 
 [[contributes.statusBar]]
 id = "auto"
-text = "Echo 自动: 关"
-tooltip = "点击开启/暂停。停止修改5秒后保存全部，仅编译所选模块。"
+text = "Echo Hot Reload"
+tooltip = "打开 Echo Hot Reload 面板查看当前项目的运行、编译与自动编译状态。"
 command = "auto-toggle"
 align = "right"
 
@@ -43,13 +113,34 @@ title = "查看重载记录"
 category = "Echo"
 
 [[contributes.commands]]
+id = "refresh-spring"
+title = "刷新 Spring（当前 Agent）"
+category = "Echo"
+
+[[contributes.commands]]
 id = "engine-select"
 title = "切换热更新引擎"
 category = "Echo"
 
+[[contributes.commands]]
+id = "use-builtin-agent"
+title = "使用内置 Agent"
+category = "Echo"
+hidden = true
+
+[[contributes.commands]]
+id = "restore-agent"
+title = "恢复原 Agent 设置"
+category = "Echo"
+hidden = true
+
 [[contributes.menus]]
 menu = "tools"
 command = "reload-status"
+
+[[contributes.menus]]
+menu = "tools"
+command = "refresh-spring"
 
 [[contributes.menus]]
 menu = "tools"
@@ -58,51 +149,106 @@ command = "engine-select"
 [[contributes.commands]]
 id = "setup"
 title = "选择热部署模块"
-category = "JRebel"
+category = "Echo"
 
 [[contributes.commands]]
 id = "configure"
 title = "编辑项目配置"
-category = "JRebel"
+category = "Echo"
 
 [[contributes.commands]]
 id = "run"
-title = "运行服务（Echo / JRebel）"
-category = "JRebel"
-icon = "play"
+title = "运行服务"
+category = "Echo"
+icon = "icons/run.svg"
 
 [[contributes.commands]]
 id = "compile"
 title = "编译更新"
-category = "JRebel"
-icon = "build"
+category = "Echo"
+icon = "icons/compile.svg"
 
 [[contributes.commands]]
 id = "check"
 title = "检查 Agent"
-category = "JRebel"
+category = "Echo"
+
+[[contributes.commands]]
+id = "compile-check"
+title = "检查编译产物"
+category = "Echo"
+hidden = true
+
+[[contributes.commands]]
+id = "compile-repair"
+title = "修复编译产物"
+category = "Echo"
+hidden = true
 
 [[contributes.commands]]
 id = "disable"
 title = "禁用当前项目"
-category = "JRebel"
+category = "Echo"
 
 [[contributes.commands]]
 id = "reset"
 title = "重置项目配置"
-category = "JRebel"
+category = "Echo"
+
+[[contributes.commands]]
+id = "open-settings"
+title = "打开 Echo Hot Reload 设置"
+category = "Echo"
 
 [[contributes.menus]]
 menu = "mainToolbar"
-command = "run"
+command = "run-idle"
+when = "plugin.local.jrebel-integration.run-state != 'preparing' && plugin.local.jrebel-integration.run-state != 'running'"
 
 [[contributes.menus]]
 menu = "mainToolbar"
-command = "compile"
+command = "run-preparing"
+when = "plugin.local.jrebel-integration.run-state == 'preparing'"
 
 [[contributes.menus]]
 menu = "mainToolbar"
-command = "auto-toggle"
+command = "run-running"
+when = "plugin.local.jrebel-integration.run-state == 'running'"
+
+[[contributes.menus]]
+menu = "mainToolbar"
+command = "compile-idle"
+when = "plugin.local.jrebel-integration.compile-state != 'compiling' && plugin.local.jrebel-integration.compile-state != 'ok' && plugin.local.jrebel-integration.compile-state != 'failed'"
+
+[[contributes.menus]]
+menu = "mainToolbar"
+command = "compile-compiling"
+when = "plugin.local.jrebel-integration.compile-state == 'compiling'"
+
+[[contributes.menus]]
+menu = "mainToolbar"
+command = "compile-ok"
+when = "plugin.local.jrebel-integration.compile-state == 'ok'"
+
+[[contributes.menus]]
+menu = "mainToolbar"
+command = "compile-failed"
+when = "plugin.local.jrebel-integration.compile-state == 'failed'"
+
+[[contributes.menus]]
+menu = "mainToolbar"
+command = "auto-toggle-on"
+when = "plugin.local.jrebel-integration.auto-enabled == true"
+
+[[contributes.menus]]
+menu = "mainToolbar"
+command = "auto-toggle-off"
+when = "plugin.local.jrebel-integration.auto-enabled == false"
+
+[[contributes.menus]]
+menu = "mainToolbar"
+command = "auto-toggle-unknown"
+when = "plugin.local.jrebel-integration.auto-enabled != true && plugin.local.jrebel-integration.auto-enabled != false"
 
 
 [[contributes.menus]]

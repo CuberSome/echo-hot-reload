@@ -1,0 +1,8 @@
+package bench011.app;
+
+public class MethodTarget {
+    public static int value() {
+        int v = __VALUE__;
+        return v;
+    }
+}

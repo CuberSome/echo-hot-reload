@@ -2,7 +2,7 @@ $ErrorActionPreference = 'Stop'
 Push-Location $PSScriptRoot
 try {
     New-Item -ItemType Directory -Force 'build/classes', 'dist' | Out-Null
-    & javac --release 8 -encoding UTF-8 -d build/classes src/main/java/dev/echo/agent/EchoAgent.java
+    & javac --release 8 -encoding UTF-8 -d build/classes src/main/java/dev/echo/agent/EchoAgent.java src/main/java/dev/echo/agent/SpringChanges.java src/main/java/dev/echo/agent/TransactionChanges.java src/main/java/dev/echo/agent/MyBatisChanges.java
     if ($LASTEXITCODE -ne 0) { throw 'Echo Agent compilation failed (build requires JDK 9+)' }
     $manifest = "Manifest-Version: 1.0`r`nPremain-Class: dev.echo.agent.EchoAgent`r`nCan-Redefine-Classes: true`r`n`r`n"
     [IO.File]::WriteAllText((Join-Path $PSScriptRoot 'build/MANIFEST.MF'), $manifest, [Text.Encoding]::ASCII)

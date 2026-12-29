@@ -1,22 +1,45 @@
 {
   "properties": {
+    "javaPath": {
+      "type": "string",
+      "title": "Java 路径（留空自动使用项目 JDK）",
+      "description": "填写 JBR 17 的 java.exe 绝对路径可开启增强热更（免重启增删字段/方法）。",
+      "default": ""
+    },
     "engine": {
       "type": "string",
-      "title": "新项目默认引擎",
-      "enum": ["echo", "jrebel"],
-      "default": "echo",
-      "description": "Echo 为独立自研 Agent；旧项目保持原引擎，可通过切换热更新引擎命令迁移。"
+      "title": "默认引擎（留空自动选择 echo）",
+      "default": "",
+      "description": "推荐 echo（Exploded 秒启 + 内置 Agent）。兼容旧值：debug / hotswap / jrebel。"
     },
     "echoAgentJar": {
       "type": "string",
-      "title": "Echo Agent JAR 绝对路径",
+      "title": "Echo Agent JAR（留空使用内置）",
       "default": "",
-      "description": "将安装包内 dist/echo-agent.jar 放到固定目录，例如 C:/Echo/echo-agent.jar；独立运行，无需 JRebel。"
+      "description": "仅需覆盖内置 Agent 时填写绝对路径。"
+    },
+    "hotswapJbr": {
+      "type": "string",
+      "title": "[旧引擎 hotswap] JBR 17 路径",
+      "default": "",
+      "description": "使用 echo 引擎时留空即可。"
+    },
+    "hotswapJar": {
+      "type": "string",
+      "title": "[旧引擎 hotswap] HotswapAgent JAR",
+      "default": "",
+      "description": "留空则使用 JBR 自带 JAR。"
+    },
+    "hotswapMavenHome": {
+      "type": "string",
+      "title": "[旧引擎 hotswap] Maven 目录",
+      "default": "",
+      "description": "仅 hotswap 引擎使用 Maven 启动时需要。"
     },
     "agentLibrary": {
       "type": "string",
-      "title": "JRebel native Agent library (absolute path)",
-      "description": "Set globally once. Windows x64: C:/JRebel/lib/jrebel64.dll. Requires your own JRebel installation and license.",
+      "title": "[旧引擎 jrebel] JRebel Agent 路径",
+      "description": "仅使用 jrebel 旧引擎时需要（.jar 或 .dll/.so）。",
       "default": ""
     }
   }

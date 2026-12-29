@@ -1,0 +1,7 @@
+package echodebug;
+public class DebugTarget {
+    public static int value() {
+        int v = __VALUE__;
+        return v;
+    }
+}
